@@ -1,0 +1,110 @@
+services:
+  sandbox-cbs:
+    build: { context: ., dockerfile: services/sandbox-cbs/Dockerfile }
+    ports: ["8001:8000"]
+    volumes: ["./ml/artifacts:/data/artifacts:ro"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  sandbox-aa:
+    build: { context: ., dockerfile: services/sandbox-aa/Dockerfile }
+    ports: ["8002:8000"]
+    volumes:
+      - "./ml/artifacts:/data/artifacts:ro"
+      - "aa_data:/app/data"
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  sandbox-bureau:
+    build: { context: ., dockerfile: services/sandbox-bureau/Dockerfile }
+    ports: ["8003:8000"]
+    volumes: ["./ml/artifacts:/data/artifacts:ro"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  sandbox-ekyc:
+    build: { context: ., dockerfile: services/sandbox-ekyc/Dockerfile }
+    ports: ["8004:8000"]
+    volumes: ["./ml/artifacts:/data/artifacts:ro"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  feature-store:
+    build: { context: ., dockerfile: services/feature-store/Dockerfile }
+    ports: ["8010:8000"]
+    environment:
+      GOVERNANCE_URL: http://governance:8000
+    volumes: ["feature_store_data:/app/data"]
+    depends_on: [sandbox-cbs, sandbox-aa, sandbox-bureau, governance]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  model-service:
+    build: { context: ., dockerfile: services/model-service/Dockerfile }
+    ports: ["8020:8000"]
+    environment:
+      FEATURE_STORE_URL: http://feature-store:8000
+    volumes: ["./ml/artifacts:/data/artifacts:ro"]
+    depends_on: [feature-store]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  nba-engine:
+    build: { context: ., dockerfile: services/nba-engine/Dockerfile }
+    ports: ["8031:8000"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  outreach:
+    build: { context: ., dockerfile: services/outreach/Dockerfile }
+    ports: ["8040:8000"]
+    environment:
+      CBS_BASE_URL: http://sandbox-cbs:8000
+      AGENT_CORE_URL: http://agent-core:8000
+    volumes: ["outreach_data:/app/data"]
+    depends_on: [sandbox-cbs]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  los-gateway:
+    build: { context: ., dockerfile: services/los-gateway/Dockerfile }
+    ports: ["8041:8000"]
+    volumes: ["los_data:/app/data"]
+    depends_on: [sandbox-ekyc, sandbox-bureau]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  governance:
+    build: { context: ., dockerfile: services/governance/Dockerfile }
+    ports: ["8060:8000"]
+    volumes:
+      - "./ml/artifacts:/data/artifacts:ro"
+      - "governance_data:/app/data"
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  agent-core:
+    build: { context: ., dockerfile: services/agent-core/Dockerfile }
+    ports: ["8030:8000"]
+    environment:
+      FEATURE_STORE_URL: http://feature-store:8000
+      MODEL_SERVICE_URL: http://model-service:8000
+      NBA_ENGINE_URL: http://nba-engine:8000
+      OUTREACH_URL: http://outreach:8000
+      GOVERNANCE_URL: http://governance:8000
+      CBS_BASE_URL: http://sandbox-cbs:8000
+    volumes: ["agent_core_data:/app/data"]
+    depends_on: [feature-store, model-service, nba-engine, outreach, governance]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, timeout: 3s, retries: 10 }
+
+  dashboard:
+    build: { context: ., dockerfile: dashboard/Dockerfile }
+    ports: ["5173:5173"]
+    environment:
+      VITE_CBS_URL: http://localhost:8001
+      VITE_FEATURE_STORE_URL: http://localhost:8010
+      VITE_MODEL_SERVICE_URL: http://localhost:8020
+      VITE_AGENT_CORE_URL: http://localhost:8030
+      VITE_NBA_ENGINE_URL: http://localhost:8031
+      VITE_OUTREACH_URL: http://localhost:8040
+      VITE_LOS_GATEWAY_URL: http://localhost:8041
+      VITE_GOVERNANCE_URL: http://localhost:8060
+    depends_on: [agent-core]
+
+volumes:
+  aa_data:
+  feature_store_data:
+  governance_data:
+  outreach_data:
+  los_data:
+  agent_core_data:

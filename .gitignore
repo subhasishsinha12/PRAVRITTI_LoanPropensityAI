@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# ML artifacts (built by `make train`)
+ml/artifacts/*.csv
+ml/artifacts/*.joblib
+ml/artifacts/*.json
+
+# SQLite data
+services/**/data/*.db
+*.db
+
+# Node / dashboard
+dashboard/node_modules/
+dashboard/dist/
+
+# Env
+.env
+!dashboard/.env
+
+# OS
+.DS_Store

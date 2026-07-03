@@ -1,0 +1,197 @@
+features:
+  - name: age
+    dtype: int
+    source: cbs
+    owner: customer-data-platform
+    description: Customer age in years.
+    pii_flag: true
+    version: 1
+  - name: gender
+    dtype: string
+    source: cbs
+    owner: customer-data-platform
+    description: Self-declared gender.
+    pii_flag: true
+    version: 1
+  - name: city
+    dtype: string
+    source: cbs
+    owner: customer-data-platform
+    description: Primary city of residence.
+    pii_flag: true
+    version: 1
+  - name: occupation
+    dtype: string
+    source: cbs
+    owner: customer-data-platform
+    description: Occupation category.
+    pii_flag: false
+    version: 1
+  - name: monthly_income
+    dtype: float
+    source: cbs
+    owner: customer-data-platform
+    description: Declared/derived monthly income (INR).
+    pii_flag: true
+    version: 1
+  - name: tenure_months
+    dtype: int
+    source: cbs
+    owner: customer-data-platform
+    description: Months since relationship start.
+    pii_flag: false
+    version: 1
+  - name: avg_monthly_balance
+    dtype: float
+    source: cbs
+    owner: customer-data-platform
+    description: Average monthly balance across accounts.
+    pii_flag: false
+    version: 1
+  - name: salary_credit_flag
+    dtype: bool
+    source: cbs
+    owner: customer-data-platform
+    description: Whether salary credits are detected.
+    pii_flag: false
+    version: 1
+  - name: salary_credit_regularity
+    dtype: float
+    source: cbs
+    owner: customer-data-platform
+    description: Regularity score (0-1) of monthly salary credit.
+    pii_flag: false
+    version: 1
+  - name: recent_salary_increase_pct
+    dtype: float
+    source: cbs
+    owner: customer-data-platform
+    description: Percentage change in salary credit over trailing period.
+    pii_flag: false
+    version: 1
+  - name: app_logins_30d
+    dtype: int
+    source: behaviour
+    owner: digital-channels
+    description: Mobile/app logins in the last 30 days.
+    pii_flag: false
+    version: 1
+  - name: loan_page_views_30d
+    dtype: int
+    source: behaviour
+    owner: digital-channels
+    description: Loan product page views in the last 30 days.
+    pii_flag: false
+    version: 1
+  - name: emi_calculator_uses_30d
+    dtype: int
+    source: behaviour
+    owner: digital-channels
+    description: EMI calculator interactions in the last 30 days.
+    pii_flag: false
+    version: 1
+  - name: campaign_clicks_90d
+    dtype: int
+    source: behaviour
+    owner: digital-channels
+    description: Marketing campaign clicks in the last 90 days.
+    pii_flag: false
+    version: 1
+  - name: branch_visits_90d
+    dtype: int
+    source: behaviour
+    owner: digital-channels
+    description: Branch visits in the last 90 days.
+    pii_flag: false
+    version: 1
+  - name: bureau_score
+    dtype: int
+    source: bureau
+    owner: credit-risk
+    description: Credit bureau score (300-900).
+    pii_flag: true
+    version: 1
+  - name: enquiries_6m
+    dtype: int
+    source: bureau
+    owner: credit-risk
+    description: Credit enquiries in the last 6 months.
+    pii_flag: false
+    version: 1
+  - name: active_loans
+    dtype: int
+    source: bureau
+    owner: credit-risk
+    description: Count of currently active loan tradelines.
+    pii_flag: false
+    version: 1
+  - name: utilization_ratio
+    dtype: float
+    source: bureau
+    owner: credit-risk
+    description: Credit utilisation ratio across revolving lines.
+    pii_flag: false
+    version: 1
+  - name: dpd_max_12m
+    dtype: int
+    source: bureau
+    owner: credit-risk
+    description: Maximum days-past-due in the last 12 months.
+    pii_flag: false
+    version: 1
+  - name: vintage_months
+    dtype: int
+    source: bureau
+    owner: credit-risk
+    description: Bureau file vintage in months.
+    pii_flag: false
+    version: 1
+  - name: monthly_credits_avg
+    dtype: float
+    source: aa
+    owner: open-banking
+    description: Average monthly bank-statement credits (consent-gated).
+    pii_flag: true
+    version: 1
+  - name: monthly_debits_avg
+    dtype: float
+    source: aa
+    owner: open-banking
+    description: Average monthly bank-statement debits (consent-gated).
+    pii_flag: true
+    version: 1
+  - name: bounce_count_6m
+    dtype: int
+    source: aa
+    owner: open-banking
+    description: Cheque/mandate bounces in the last 6 months (consent-gated).
+    pii_flag: false
+    version: 1
+  - name: existing_emi_outflow
+    dtype: float
+    source: aa
+    owner: open-banking
+    description: Existing EMI outflow observed in bank statements (consent-gated).
+    pii_flag: false
+    version: 1
+  - name: discretionary_spend_ratio
+    dtype: float
+    source: aa
+    owner: open-banking
+    description: Share of spend that is discretionary (consent-gated).
+    pii_flag: false
+    version: 1
+  - name: balance_volatility
+    dtype: float
+    source: aa
+    owner: open-banking
+    description: Statement balance volatility index (consent-gated).
+    pii_flag: false
+    version: 1
+  - name: foir
+    dtype: float
+    source: derived
+    owner: risk-analytics
+    description: Fixed Obligation to Income Ratio = existing_emi_outflow / monthly_income.
+    pii_flag: false
+    version: 1
